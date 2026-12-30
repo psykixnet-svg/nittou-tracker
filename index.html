@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>日当の残り</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日当の残り">
+<meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111714" media="(prefers-color-scheme:dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#111714);--card:light-dark(#fff,#1b2420);--ink:light-dark(#15211b,#eaf1ec);--soft:light-dark(#55635b,#a3b2a9);--line:light-dark(#dbe1db,#2e3a34);--fill:light-dark(#e3e9e3,#29352f);--go:#0b5d45;--over:#a8201f;--bad:light-dark(#a8201f,#ff9a92)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{font-weight:600;background:var(--fill);border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;align-items:center;gap:8px;padding:6px 0 12px}
+header>div{flex:1}
+h1{font-size:20px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soft{color:var(--soft);font-size:14px}
+#hero{background:var(--go);color:#fff;border-radius:20px;padding:20px}
+#hero.over{background:var(--over)}
+#hero b{display:block;font-size:clamp(40px,15vw,64px);line-height:1.15;letter-spacing:-.02em}
+#hero b.long{font-size:clamp(30px,10vw,44px)}
+#hero p{min-height:24px}
+.total{padding:16px 0 20px}
+.total div{display:flex;justify-content:space-between;gap:12px}
+.total .left{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.bad{color:var(--bad)}
+#pending{background:var(--fill);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+h2{font-size:14px;color:var(--soft);font-weight:600;padding:4px 0}
+ul{list-style:none;margin:0 0 20px;padding:0}
+#cats li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:3em 1fr auto;gap:0 10px;align-items:center;width:100%;min-height:56px;padding:8px 0;border-radius:0;background:none;border-top:1px solid var(--line);text-align:left;font-weight:500}
+.item b{font-size:17px}
+.item small{display:block;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:32px 0;color:var(--soft);text-align:center}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bar{position:fixed;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 24%)}
+.main{display:block;width:100%;max-width:528px;margin:auto;min-height:56px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:18px}
+dialog{width:min(560px,100%);max-width:none;max-height:100dvh;margin:0 auto auto;border:0;border-radius:0 0 20px 20px;padding:calc(10px + env(safe-area-inset-top)) 16px 20px;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#0009}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.top strong{font-size:17px}
+.top .ok{background:var(--go);color:#fff}
+label,fieldset{display:block;border:0;margin:0 0 14px;padding:0}
+label>span,legend{display:block;font-size:14px;color:var(--soft);padding:0 0 4px}
+input:not([type=radio]):not([type=file]),select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#i-amt{font-size:32px;font-weight:700;min-height:64px;text-align:right}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips label{margin:0;position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:grid;place-items:center;min-height:48px;padding:0;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:600}
+.chips input:checked+span{background:var(--ink);color:var(--bg)}
+.chips input:focus-visible+span{outline:3px solid #3b82f6;outline-offset:2px}
+.err{color:var(--bad);font-size:14px;margin-bottom:12px}.err:empty{display:none}
+.del{background:none;color:var(--bad);width:100%}
+.actions{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+#toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom));max-width:528px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:56px}
+#toast button{background:var(--bg);color:var(--ink)}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1 id="name">日当の残り</h1><p class="soft" id="when"></p></div><button id="edit">編集</button><button id="all">出張一覧</button></header>
+<div id="view">
+<section id="hero"><p id="hLabel"></p><b class="num" id="hNum"></b><p class="num" id="hSub"></p></section>
+<section class="total"><div><span>日当の合計</span><span class="num" id="tAll"></span></div><div><span>使った額</span><span class="num" id="tUsed"></span></div><div class="left"><span id="tLabel"></span><span class="num" id="tLeft"></span></div></section>
+<p id="pending" hidden></p>
+<section id="catBox"><h2>分類別</h2><ul id="cats"></ul></section>
+<h2>支払いの記録</h2><ul id="items"></ul>
+</div>
+<p class="empty" id="none">出張を登録すると、今日あと使える額がわかります。</p>
+<div class="foot"><p class="soft" id="rate" role="status"></p><button id="fetch">レート更新</button></div>
+</main>
+<div id="bar"><button class="main" id="add"></button></div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">元に戻す</button></div>
+
+<dialog id="dItem" aria-labelledby="iTitle"><form id="fItem" novalidate>
+<div class="top"><button type="button" data-close>閉じる</button><strong id="iTitle"></strong><button class="ok">保存</button></div>
+<p class="err" id="iErr" role="alert"></p>
+<label><span>金額</span><input id="i-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+<label><span>通貨</span><select id="i-cur"></select></label>
+<fieldset><legend>分類</legend><div class="chips" id="i-cat"></div></fieldset>
+<div class="two"><label><span id="iYenLabel">円</span><input id="i-yen" inputmode="numeric" autocomplete="off"></label><label><span>日付</span><input id="i-date" type="date"></label></div>
+<label><span>メモ（任意）</span><input id="i-memo" autocomplete="off" maxlength="200"></label>
+<button type="button" class="del" id="iDel">この記録を削除</button>
+</form></dialog>
+
+<dialog id="dTrip" aria-labelledby="tTitle"><form id="fTrip" novalidate>
+<div class="top"><button type="button" data-close>閉じる</button><strong id="tTitle"></strong><button class="ok">保存</button></div>
+<p class="err" id="tErr" role="alert"></p>
+<label><span>行き先</span><input id="t-name" autocomplete="off" maxlength="60" placeholder="ソウル"></label>
+<div class="two"><label><span>開始日</span><input id="t-start" type="date"></label><label><span>終了日</span><input id="t-end" type="date"></label></div>
+<div class="two"><label><span>1日の日当（円）</span><input id="t-daily" inputmode="numeric" autocomplete="off"></label><label><span id="tTotalLabel">日当の合計（円）</span><input id="t-total" inputmode="numeric" autocomplete="off"></label></div>
+<p class="soft" style="margin:-6px 0 14px">初日や最終日だけ額が違うときは、合計を直してください。</p>
+<label><span>現地の通貨</span><select id="t-cur"></select></label>
+<button type="button" class="del" id="tDel">この出張を削除</button>
+</form></dialog>
+
+<dialog id="dAll" aria-labelledby="aTitle">
+<div class="top"><button type="button" data-close>閉じる</button><strong id="aTitle">出張一覧</strong><button type="button" class="ok" id="newTrip">新しい出張</button></div>
+<ul id="trips"></ul>
+<div class="actions"><button id="csv">Excel用に書き出す（CSV）</button><button id="backup">バックアップを保存</button><button id="restore">バックアップから戻す</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</dialog>
+
+<script src="calc.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), C = Calc;
+const KEY = 'nittou.data', RATES = 'nittou.rates';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const yen = n => (n < 0 ? '−' : '') + '¥' + Math.abs(n).toLocaleString('ja-JP');
+const money = (n, cur) => { const c = C.byCode.get(cur); return c.sign + n.toLocaleString('ja-JP', { maximumFractionDigits: Math.max(c.digits, 2) }); };
+const md = iso => iso.slice(5).split('-').map(Number).join('/');
+const today = () => C.isoDate(new Date());
+const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+
+/* ---------- 保存 ---------- */
+let data = { trips: [], items: [] }, rates = null, openId = null, before = null, timer;
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch {}
+  if (raw) try { data = C.readBackup(raw); } catch {
+    // 読めないデータは別名で残し、上書きで失わないようにする
+    try { localStorage.setItem(KEY + '.broken', raw); } catch {}
+    alert('保存データを読み込めませんでした。元のデータは端末内に残してあります。バックアップがあれば「出張一覧」から戻せます。');
+  }
+  try { const r = JSON.parse(localStorage.getItem(RATES)); if (r?.r && Number.isFinite(r.at)) rates = r; } catch {}
+}
+// 保存できたときだけ画面に反映する
+function commit(next, message) {
+  try { localStorage.setItem(KEY, C.toBackup(next)); }
+  catch { alert('端末に保存できませんでした。ブラウザの空き容量や、プライベートモードでないかを確認してください。'); return false; }
+  before = message ? data : null; data = next; clearTimeout(timer);
+  $('toast').hidden = !message;
+  if (message) { $('toastText').textContent = message; timer = setTimeout(() => $('toast').hidden = true, 7000); }
+  render(); return true;
+}
+$('undo').onclick = () => { if (before) commit(before); };
+const trip = () => data.trips.find(t => t.id === openId) ?? C.defaultTrip(data.trips, today());
+
+/* ---------- 表示 ---------- */
+function render() {
+  const t = trip();
+  $('view').hidden = $('edit').hidden = !t; $('none').hidden = !!t;
+  $('add').textContent = t ? '＋ 支払いを記録' : '出張を登録';
+  $('name').textContent = t ? t.name : '日当の残り';
+  $('rate').textContent = rates ? `レート取得日 ${md(C.isoDate(new Date(rates.at)))}` : 'レート未取得';
+  if (!t) { $('when').textContent = ''; return; }
+  const s = C.summary(t, data.items, today()), over = (s.phase === 'during' ? s.todayLeft : s.left) < 0;
+  $('when').textContent = `${md(t.start)}–${md(t.end)}・` + (s.phase === 'during' ? `${s.day}日目 / ${s.days}日` : s.phase === 'before' ? `出発まで${1 - s.day}日` : '終了');
+  const [label, n, sub] = s.phase === 'during' ? ['今日あと使える', s.todayLeft, s.nextDaily === null ? '今日が最終日です' : s.nextDaily < 0 ? '日当をすべて使い切っています' : `明日からは1日 ${yen(s.nextDaily)}`]
+    : s.phase === 'before' ? ['1日に使える', s.perDay, `${s.days}日間`]
+    : ['この出張は', s.left, s.left < 0 ? '赤字' : s.left ? '黒字' : '収支ちょうど'];
+  $('hero').className = over ? 'over' : '';
+  $('hLabel').textContent = label; $('hNum').textContent = yen(n); $('hNum').className = 'num' + (yen(n).length > 8 ? ' long' : ''); $('hSub').textContent = sub;
+  $('tAll').textContent = yen(t.total); $('tUsed').textContent = yen(s.spent);
+  $('tLabel').textContent = s.left < 0 ? '赤字' : '残り'; $('tLeft').textContent = yen(s.left); $('tLeft').classList.toggle('bad', s.left < 0);
+  $('pending').hidden = !s.pending; $('pending').textContent = `円未確定が${s.pending}件あり、合計に入っていません。通信できるときに「レート更新」を押すと換算します。`;
+  $('catBox').hidden = !s.spent;
+  $('cats').innerHTML = C.CATS.filter(c => s.byCat[c]).map(c => `<li><span>${c}</span><span class="num">${yen(s.byCat[c])}</span></li>`).join('');
+  const mine = data.items.map((i, n) => ({ i, n })).filter(x => x.i.trip === t.id).sort((a, b) => a.i.date === b.i.date ? b.n - a.n : a.i.date < b.i.date ? 1 : -1);
+  $('items').innerHTML = mine.map(({ i }) => `<li><button class="item" data-id="${i.id}"><span class="num">${md(i.date)}</span><span>${i.cat}<small>${i.cur === 'JPY' ? '' : money(i.amt, i.cur)}${i.memo ? (i.cur === 'JPY' ? '' : '・') + esc(i.memo) : ''}</small></span><b class="num">${i.yen === null ? '未確定' : yen(i.yen)}</b></button></li>`).join('') || '<li class="empty">まだ記録がありません。</li>';
+}
+function renderTrips() {
+  $('trips').innerHTML = [...data.trips].sort((a, b) => a.start < b.start ? 1 : -1).map(t => {
+    const s = C.summary(t, data.items, today());
+    return `<li><button class="item" style="grid-template-columns:1fr auto" data-id="${t.id}"><span>${esc(t.name)}<small>${t.start.replaceAll('-', '/')}–${md(t.end)}</small></span><span style="text-align:right"><b class="num${s.left < 0 ? ' bad' : ''}">${yen(s.left)}</b><small>${s.pending ? `未確定${s.pending}件` : s.phase !== 'after' ? '残り' : s.left < 0 ? '赤字' : '黒字'}</small></span></button></li>`;
+  }).join('') || '<li class="empty">まだ出張がありません。</li>';
+}
+
+/* ---------- 支払いの記録 ---------- */
+let item = null, manual = false;
+const options = C.CUR.map(c => `<option value="${c.code}">${c.code} ${c.name}</option>`).join('');
+$('i-cur').innerHTML = $('t-cur').innerHTML = options;
+$('i-cat').innerHTML = C.CATS.map(c => `<label><input type="radio" name="cat" value="${c}"><span>${c}</span></label>`).join('');
+// 修正中は、通貨を変えない限り記録時のレートを使い続ける
+const itemRate = () => item?.rate && item.cur === $('i-cur').value ? item.rate : C.yenRate($('i-cur').value, rates?.r);
+function convert() {
+  const n = C.parseAmount($('i-amt').value), r = itemRate();
+  manual = false;
+  $('i-yen').value = n > 0 && r ? Math.round(n * r).toLocaleString('ja-JP') : '';
+  $('i-yen').placeholder = r ? '' : '未確定';
+  $('iYenLabel').textContent = r ? '円（直せます）' : '円（レート未取得）';
+}
+function openItem(i) {
+  const t = trip(); item = i;
+  const last = data.items.filter(x => x.trip === t.id).at(-1), d = today();
+  $('iTitle').textContent = i ? '記録を修正' : '支払いを記録'; $('iErr').textContent = ''; $('iDel').hidden = !i;
+  $('i-amt').value = i ? i.amt : ''; $('i-cur').value = (i ?? last ?? t).cur;
+  document.querySelector(`[name=cat][value="${(i ?? last)?.cat ?? C.CATS[0]}"]`).checked = true;
+  $('i-date').value = i ? i.date : d > t.end ? t.end : d; $('i-memo').value = i?.memo ?? '';
+  convert(); if (i && i.yen !== null) $('i-yen').value = i.yen.toLocaleString('ja-JP');
+  $('dItem').showModal(); if (!i) $('i-amt').focus();
+}
+$('i-amt').oninput = $('i-cur').onchange = convert;
+$('i-yen').oninput = () => { manual = true; };
+$('fItem').onsubmit = e => {
+  e.preventDefault();
+  const fail = (m, el) => { $('iErr').textContent = m; el.focus(); };
+  const amt = C.parseAmount($('i-amt').value), date = $('i-date').value, text = $('i-yen').value.trim();
+  if (!(amt > 0)) return fail('金額を数字で入力してください。', $('i-amt'));
+  if (!C.isDate(date)) return fail('日付を選んでください。', $('i-date'));
+  let y = null, rate = null;
+  if (text) {
+    y = Math.round(C.parseAmount(text));
+    if (!(y >= 0)) return fail('円の額を数字で入力してください。', $('i-yen'));
+    const kept = item && item.amt === amt && item.cur === $('i-cur').value;
+    rate = manual ? y / amt : kept ? item.rate : itemRate();
+  } else if ((rate = itemRate())) y = Math.round(amt * rate);
+  const next = { id: item?.id ?? newId(), trip: item?.trip ?? trip().id, date, amt, cur: $('i-cur').value, cat: document.querySelector('[name=cat]:checked').value, yen: y, rate, memo: $('i-memo').value.trim() };
+  // 記録した出張を開いたままにする
+  openId = next.trip;
+  if (commit({ ...data, items: item ? data.items.map(x => x.id === item.id ? next : x) : [...data.items, next] })) $('dItem').close();
+};
+$('iDel').onclick = () => { if (commit({ ...data, items: data.items.filter(x => x.id !== item.id) }, '記録を削除しました')) $('dItem').close(); };
+$('items').onclick = e => { const b = e.target.closest('[data-id]'); if (b) openItem(data.items.find(i => i.id === b.dataset.id)); };
+
+/* ---------- 出張 ---------- */
+let editing = null;
+function openTrip(t) {
+  editing = t;
+  $('tTitle').textContent = t ? '出張を編集' : '出張を登録'; $('tErr').textContent = ''; $('tDel').hidden = !t;
+  const last = [...data.trips].sort((a, b) => a.start < b.start ? -1 : 1).at(-1);
+  $('t-name').value = t?.name ?? ''; $('t-start').value = t?.start ?? today(); $('t-end').value = t?.end ?? today();
+  $('t-daily').value = (t ?? last)?.daily ?? ''; $('t-cur').value = (t ?? last)?.cur ?? 'USD';
+  if (t) $('t-total').value = t.total; else sumTrip();
+  $('dTrip').showModal(); if (!t) $('t-name').focus();
+}
+function sumTrip() {
+  const d = C.parseAmount($('t-daily').value), start = $('t-start').value, end = $('t-end').value;
+  $('t-total').value = d >= 0 && C.isDate(start) && C.isDate(end) && start <= end ? Math.round(d * C.tripDays({ start, end })) : '';
+}
+$('t-start').onchange = () => { if ($('t-end').value < $('t-start').value) $('t-end').value = $('t-start').value; sumTrip(); };
+$('t-end').onchange = $('t-daily').oninput = sumTrip;
+$('fTrip').onsubmit = e => {
+  e.preventDefault();
+  const fail = (m, el) => { $('tErr').textContent = m; el.focus(); };
+  const name = $('t-name').value.trim(), start = $('t-start').value, end = $('t-end').value, daily = C.parseAmount($('t-daily').value), total = C.parseAmount($('t-total').value);
+  if (!name) return fail('行き先を入力してください。', $('t-name'));
+  if (!C.isDate(start) || !C.isDate(end)) return fail('日程を選んでください。', $('t-start'));
+  if (end < start) return fail('終了日は開始日以降にしてください。', $('t-end'));
+  if (!(daily >= 0)) return fail('1日の日当を数字で入力してください。', $('t-daily'));
+  if (!(total >= 0)) return fail('日当の合計を数字で入力してください。', $('t-total'));
+  const next = { id: editing?.id ?? newId(), name, start, end, daily: Math.round(daily), total: Math.round(total), cur: $('t-cur').value };
+  if (!commit({ ...data, trips: editing ? data.trips.map(t => t.id === editing.id ? next : t) : [...data.trips, next] })) return;
+  openId = next.id; render(); $('dTrip').close(); $('dAll').close();
+  navigator.storage?.persist?.().catch(() => {});
+};
+$('tDel').onclick = () => {
+  const id = editing.id;
+  if (commit({ trips: data.trips.filter(t => t.id !== id), items: data.items.filter(i => i.trip !== id) }, '出張と記録を削除しました')) $('dTrip').close();
+};
+$('add').onclick = () => trip() ? openItem(null) : openTrip(null);
+$('edit').onclick = () => openTrip(trip());
+$('all').onclick = () => { renderTrips(); $('dAll').showModal(); };
+$('newTrip').onclick = () => openTrip(null);
+$('trips').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { openId = b.dataset.id; render(); $('dAll').close(); scrollTo(0, 0); } };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* ---------- 書き出し・復元 ---------- */
+async function give(name, text, type) {
+  const f = new File([text], name, { type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'), url = URL.createObjectURL(f);
+  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+$('csv').onclick = () => give(`日当_${today()}.csv`, C.toCsv(data.trips, data.items), 'text/csv');
+$('backup').onclick = () => give(`日当バックアップ_${today()}.json`, C.toBackup(data), 'application/json');
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  let next = null;
+  try { next = C.readBackup(await f.text()); } catch {}
+  $('file').value = '';
+  if (!next) return alert('このファイルは読み込めません。今のデータはそのままです。');
+  if (!confirm(`出張${next.trips.length}件・記録${next.items.length}件に置き換えます。今の出張${data.trips.length}件・記録${data.items.length}件は消えます。よろしいですか？`)) return;
+  openId = null; if (commit(next, 'バックアップから戻しました')) $('dAll').close();
+};
+
+/* ---------- 為替レート（通貨コンバーターと同じ取得元） ---------- */
+const SOURCES = [
+  ['https://open.er-api.com/v6/latest/JPY', j => j.result === 'success' && j.rates],
+  ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json', j => j.jpy],
+  ['https://latest.currency-api.pages.dev/v1/currencies/jpy.json', j => j.jpy],
+];
+let busy = false;
+async function update() {
+  if (busy) return; busy = true; $('fetch').disabled = true; $('rate').textContent = 'レートを取得しています…';
+  let got = null;
+  for (const [url, pick] of SOURCES) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000), cache: 'no-store' }), all = res.ok && pick(await res.json());
+      if (!all) continue;
+      const r = {}; for (const { code } of C.CUR) { const v = all[code] ?? all[code.toLowerCase()]; if (v > 0) r[code] = v; }
+      if (r.USD) { got = { at: Date.now(), r }; break; }
+    } catch {}
+  }
+  busy = false; $('fetch').disabled = false;
+  if (got) {
+    rates = got; try { localStorage.setItem(RATES, JSON.stringify(got)); } catch {}
+    const items = C.fillPending(data.items, got.r);
+    if (items.some((x, n) => x !== data.items[n])) commit({ ...data, items }); else render();
+    if ($('dItem').open && !$('i-yen').value) convert();
+  } else { render(); $('rate').textContent = '取得できませんでした。' + (rates ? `${md(C.isoDate(new Date(rates.at)))}のレートを使います` : '記録は「円未確定」で残せます'); }
+}
+$('fetch').onclick = update;
+const auto = () => { if (navigator.onLine && (!rates || Date.now() - rates.at > 432e5)) update(); };
+
+/* ---------- 起動 ---------- */
+load(); render(); auto();
+let shown = today();
+const tick = () => { if (today() !== shown) { shown = today(); render(); } };
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); auto(); } });
+addEventListener('online', auto);
+addEventListener('storage', e => { if (e.key === KEY || e.key === RATES) { if (e.newValue === null && e.key === KEY) data = { trips: [], items: [] }; load(); render(); } });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
